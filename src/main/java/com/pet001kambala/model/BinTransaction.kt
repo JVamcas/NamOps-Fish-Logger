@@ -107,7 +107,7 @@ class BinTransactionModel : ItemViewModel<BinTransaction>() {
         item = item.copy()
     }
 
-    fun reset(defaultFact: Factory, defaultFish: Fish) {
+    fun reset(defaultFact: Factory?, defaultFish: Fish?) {
         item = BinTransaction().apply {
             factory = defaultFact
             fish = defaultFish

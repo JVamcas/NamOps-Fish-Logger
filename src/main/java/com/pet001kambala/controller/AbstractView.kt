@@ -50,7 +50,7 @@ abstract class AbstractView(private val viewTitle: String) : View(viewTitle) {
                     showError(
                         header = "Unknown Error", msg = "An unknown error has occurred. \nWhat to do:\n" +
                                 "1.  Restart the program.\n" +
-                                "2. If the error persists, please contact the system administrator at NamOps Logistics Pty Ltd."
+                                "2. If the error persists, please contact Petrus Kambala at 0813264666."
                     )
                 }
 
@@ -62,6 +62,7 @@ abstract class AbstractView(private val viewTitle: String) : View(viewTitle) {
                 }
 
                 Results.Error.CODE.DUPLICATE_WAYBILL -> showError("Invalid waybill","Waybill number already exists in the system.")
+                Results.Error.CODE.DUPLICATE_BIN -> showError("Duplicate bin entry", "That bin is already recorded for this waybill.")
             }
         }
     }
@@ -89,6 +90,6 @@ abstract class AbstractView(private val viewTitle: String) : View(viewTitle) {
     }
 
     fun closeKeyPad() {
-        keypad.closeView()
+        if (::keypad.isInitialized) keypad.closeView()
     }
 }

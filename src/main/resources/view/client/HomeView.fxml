@@ -1,230 +1,79 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1"
+            styleClass="weighing-view" stylesheets="@../../style/clientStyle.css">
    <center>
-      <GridPane id="GridPane" fx:id="scaleToggle" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="750.0" style="-fx-background-color: #34495E; -fx-background-radius: 20; -fx-border-radius: 20;" styleClass="bodybg" stylesheets="@../../style/clientStyle.css">
-         <columnConstraints>
-            <ColumnConstraints hgrow="SOMETIMES" maxWidth="300.0" minWidth="10.0" prefWidth="298.0" />
-            <ColumnConstraints hgrow="SOMETIMES" maxWidth="302.0" minWidth="10.0" prefWidth="302.0" />
-            <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="10.0" prefWidth="150.0" />
-         </columnConstraints>
-         <rowConstraints>
-            <RowConstraints minHeight="10.0" prefHeight="100.0" valignment="CENTER" vgrow="SOMETIMES" />
-            <RowConstraints fillHeight="false" minHeight="50.0" prefHeight="60.0" valignment="CENTER" vgrow="ALWAYS" />
-            <RowConstraints minHeight="10.0" prefHeight="100.0" valignment="CENTER" vgrow="SOMETIMES" />
-            <RowConstraints fillHeight="false" minHeight="50.0" prefHeight="60.0" valignment="CENTER" vgrow="ALWAYS" />
-            <RowConstraints minHeight="10.0" prefHeight="100.0" vgrow="SOMETIMES" />
-            <RowConstraints fillHeight="false" minHeight="50.0" prefHeight="60.0" vgrow="ALWAYS" />
-            <RowConstraints minHeight="10.0" prefHeight="100.0" vgrow="SOMETIMES" />
-            <RowConstraints fillHeight="false" minHeight="50.0" prefHeight="60.0" vgrow="ALWAYS" />
-            <RowConstraints minHeight="10.0" prefHeight="100.0" vgrow="SOMETIMES" />
-            <RowConstraints fillHeight="false" minHeight="50.0" prefHeight="60.0" vgrow="ALWAYS" />
-            <RowConstraints maxHeight="-Infinity" minHeight="10.0" prefHeight="350.0" vgrow="SOMETIMES" />
-         </rowConstraints>
-         <Label alignment="BOTTOM_LEFT" text="Factory Name" textFill="#eff2ec" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
-            <GridPane.margin>
-               <Insets left="10.0" />
-            </GridPane.margin>
-            <font>
-               <Font name="System Bold" size="24.0" />
-            </font>
-         </Label>
-         <ComboBox fx:id="factoryName" maxWidth="-Infinity" minHeight="30.0" minWidth="-Infinity" prefHeight="50.0" prefWidth="578.0" promptText="Click to select source factory." style="-fx-background-radius: 20;" GridPane.columnSpan="2" GridPane.rowIndex="3" GridPane.valignment="TOP">
-            <GridPane.margin>
-               <Insets left="10.0" right="10.0" />
-            </GridPane.margin>
-         </ComboBox>
-         <Label text="Number of bins" textFill="#eff2ec" GridPane.rowIndex="6" GridPane.valignment="BOTTOM">
-            <font>
-               <Font name="System Bold" size="24.0" />
-            </font>
-            <GridPane.margin>
-               <Insets left="10.0" />
-            </GridPane.margin>
-         </Label>
-         <Label text="Driver" textFill="#eff2ec" GridPane.valignment="BOTTOM">
-            <font>
-               <Font name="System Bold" size="24.0" />
-            </font>
-            <GridPane.margin>
-               <Insets left="10.0" />
-            </GridPane.margin>
-         </Label>
-         <Label text="Waybill Number" textFill="#eff2ec" GridPane.rowIndex="4" GridPane.valignment="BOTTOM">
-            <font>
-               <Font name="System Bold" size="24.0" />
-            </font>
-            <GridPane.margin>
-               <Insets left="10.0" />
-            </GridPane.margin>
-         </Label>
-         <TextField fx:id="waybillNo" maxWidth="-Infinity" minHeight="30.0" minWidth="-Infinity" prefHeight="50.0" prefWidth="580.0" promptText="Enter Way bill number here." style="-fx-background-radius: 20;" GridPane.columnSpan="2" GridPane.rowIndex="5" GridPane.valignment="TOP">
-            <GridPane.margin>
-               <Insets left="10.0" right="10.0" />
-            </GridPane.margin>
-            <font>
-               <Font size="24.0" />
-            </font>
-         </TextField>
-         <GridPane fx:id="homePane" maxWidth="-Infinity" minHeight="100.0" minWidth="-Infinity" prefHeight="180.0" prefWidth="738.0" style="-fx-background-color: #212F3C; -fx-background-radius: 10; -fx-opacity: 0.6;" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.rowIndex="10">
-            <columnConstraints>
-               <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="10.0" prefWidth="325.0" />
-               <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="10.0" prefWidth="325.0" />
-               <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="10.0" prefWidth="325.0" />
-               <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="10.0" prefWidth="325.0" />
-               <ColumnConstraints />
-            </columnConstraints>
-            <rowConstraints>
-               <RowConstraints maxHeight="-Infinity" minHeight="10.0" prefHeight="50.0" vgrow="SOMETIMES" />
-               <RowConstraints minHeight="20.0" prefHeight="30.0" valignment="BOTTOM" vgrow="SOMETIMES" />
-               <RowConstraints minHeight="50.0" prefHeight="60.0" vgrow="SOMETIMES" />
-               <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-            </rowConstraints>
-            <GridPane.margin>
-               <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-            </GridPane.margin>
-            <Label alignment="CENTER" prefHeight="38.0" prefWidth="573.0" text="Destination" textFill="#f5f2f2" GridPane.columnSpan="4" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
-               <GridPane.margin>
-                  <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-               </GridPane.margin>
-               <font>
-                  <Font name="System Bold Italic" size="30.0" />
-               </font>
-            </Label>
-            <TextField fx:id="binWeight" layoutX="339.0" layoutY="100.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="60.0" prefWidth="200.0" promptText="Bin weight" style="-fx-background-radius: 20;" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER">
-               <font>
-                  <Font name="System Bold" size="31.0" />
-               </font>
-               <GridPane.margin>
-                  <Insets left="20.0" />
-               </GridPane.margin>
-            </TextField>
-            <Label fx:id="scale" prefHeight="130.0" prefWidth="118.0" textFill="WHITE" GridPane.columnIndex="3" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER">
-               <font>
-                  <Font size="18.0" />
-               </font>
-            </Label>
-            <Button fx:id="pit_1" layoutX="180.0" layoutY="131.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="120.0" prefWidth="150.0" text="Pit 1" textFill="#FF3352" GridPane.halignment="CENTER" GridPane.rowIndex="2">
-               <font>
-                  <Font name="System Bold" size="30.0" />
-               </font>
-               <GridPane.margin>
-                  <Insets top="20.0" />
-               </GridPane.margin>
-            </Button>
-            <Button fx:id="pit_2" layoutX="180.0" layoutY="131.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="120.0" prefWidth="150.0" text="Pit 2" textFill="#FF3352" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2">
-               <font>
-                  <Font name="System Bold" size="30.0" />
-               </font>
-               <GridPane.margin>
-                  <Insets top="20.0" />
-               </GridPane.margin>
-            </Button>
-            <Button fx:id="pit_3" layoutX="180.0" layoutY="131.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="120.0" prefWidth="150.0" text="Pit 3" textFill="#FF3352" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="2">
-               <font>
-                  <Font name="System Bold" size="30.0" />
-               </font>
-               <GridPane.margin>
-                  <Insets top="20.0" />
-               </GridPane.margin>
-            </Button>
-            <Button fx:id="pit_4" layoutX="180.0" layoutY="131.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="120.0" prefWidth="150.0" text="Pit 4" textFill="#FF3352" GridPane.columnIndex="3" GridPane.halignment="CENTER" GridPane.rowIndex="2">
-               <font>
-                  <Font name="System Bold" size="30.0" />
-               </font>
-               <GridPane.margin>
-                  <Insets top="20.0" />
-               </GridPane.margin>
-            </Button>
-            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.columnSpan="4" GridPane.halignment="RIGHT" GridPane.rowIndex="3">
-               <children>
-                  <Button fx:id="clearPanelBtn" mnemonicParsing="false" style="-fx-background-color: #F5113B; -fx-background-radius: 15;" text="Clear" textFill="WHITE">
-                     <font>
-                        <Font name="System Bold" size="18.0" />
-                     </font></Button>
-                  <Separator prefWidth="200.0" visible="false" />
-                  <Label fx:id="pendingBins" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="50.0" prefWidth="220.0" text="Pending bins:" textAlignment="CENTER" textFill="WHITE">
-                     <font>
-                        <Font name="System Bold" size="30.0" />
-                     </font>
-                     <HBox.margin>
-                        <Insets bottom="5.0" top="5.0" />
-                     </HBox.margin>
-                  </Label>
-                  <Label fx:id="pendingBins" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="42.0" prefWidth="125.0" text="0" textFill="#fcf9f9" HBox.hgrow="ALWAYS">
-                     <font>
-                        <Font name="System Bold" size="30.0" />
-                     </font>
-                     <HBox.margin>
-                        <Insets bottom="5.0" left="20.0" top="5.0" />
-                     </HBox.margin>
-                  </Label>
-                  <Button fx:id="historyBtn" alignment="CENTER_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="48.0" prefWidth="74.0">
-                     <font>
-                        <Font name="System Bold" size="12.0" />
-                     </font>
-                     <HBox.margin>
-                        <Insets left="10.0" />
-                     </HBox.margin>
-                  </Button>
-               </children>
-            </HBox>
-            <Button fx:id="autoWeight" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="50.0" minWidth="-Infinity" mnemonicParsing="false" prefWidth="100.0" text="Auto" textFill="#fffefe" GridPane.columnIndex="1" GridPane.halignment="RIGHT" GridPane.rowIndex="1" GridPane.valignment="CENTER">
-               <font>
-                  <Font name="System Bold" size="20.0" />
-               </font>
-               <GridPane.margin>
-                  <Insets />
-               </GridPane.margin>
-            </Button>
-            <Button fx:id="manualWeight" mnemonicParsing="false" text="Manual" textFill="#f8f5f5" GridPane.columnIndex="2" GridPane.halignment="LEFT" GridPane.rowIndex="1" GridPane.valignment="CENTER">
-               <GridPane.margin>
-                  <Insets />
-               </GridPane.margin>
-               <font>
-                  <Font name="System Bold" size="20.0" />
-               </font>
-            </Button>
-         </GridPane>
-         <Label layoutX="20.0" layoutY="270.0" text="Type of Fish" textFill="#eff2ec" GridPane.rowIndex="8" GridPane.valignment="BOTTOM">
-            <font>
-               <Font name="System Bold" size="24.0" />
-            </font>
-            <GridPane.margin>
-               <Insets left="10.0" />
-            </GridPane.margin>
-         </Label>
-         <ComboBox fx:id="fishType" layoutX="20.0" layoutY="150.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="50.0" prefWidth="580.0" promptText="Click to select type of fish in this bin." style="-fx-background-radius: 20;" GridPane.columnSpan="2" GridPane.rowIndex="9" GridPane.valignment="TOP">
-            <GridPane.margin>
-               <Insets left="10.0" />
-            </GridPane.margin>
-         </ComboBox>
-         <Label fx:id="driverIcon" prefHeight="72.0" prefWidth="88.0" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowSpan="2" GridPane.valignment="BOTTOM" />
-         <TextField fx:id="iDcode" layoutX="20.0" layoutY="224.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="50.0" prefWidth="580.0" promptText="Enter driver ID Code here." style="-fx-background-radius: 20;" GridPane.rowIndex="1" GridPane.valignment="TOP">
-            <font>
-               <Font size="24.0" />
-            </font>
-            <GridPane.margin>
-               <Insets left="10.0" right="10.0" />
-            </GridPane.margin>
-         </TextField>
-         <TextField fx:id="noOfBins" layoutX="10.0" layoutY="68.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="50.0" prefWidth="580.0" promptText="Enter number of bins here." style="-fx-background-radius: 20;" GridPane.rowIndex="7" GridPane.valignment="TOP">
-            <font>
-               <Font size="24.0" />
-            </font>
-            <GridPane.margin>
-               <Insets left="10.0" right="10.0" />
-            </GridPane.margin>
-         </TextField>
-         <Label fx:id="factoryIcon" layoutX="616.0" layoutY="27.0" prefHeight="59.0" prefWidth="88.0" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.rowSpan="2" GridPane.valignment="CENTER" />
-         <Label fx:id="waybillIcon" layoutX="610.0" layoutY="120.0" prefHeight="59.0" prefWidth="88.0" style="-fx-background-size: 100;" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="4" GridPane.rowSpan="2" GridPane.valignment="CENTER" />
-         <Label fx:id="binIcon" layoutX="610.0" layoutY="192.0" prefHeight="59.0" prefWidth="88.0" style="-fx-background-size: 100;" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="6" GridPane.rowSpan="2" GridPane.valignment="BOTTOM" />
-         <Label fx:id="fishTypeIcon" layoutX="610.0" layoutY="280.0" prefHeight="59.0" prefWidth="88.0" style="-fx-background-size: 100;" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="8" GridPane.rowSpan="2" GridPane.valignment="BOTTOM" />
-      </GridPane>
+      <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="weighing-scroll">
+         <content>
+            <StackPane alignment="TOP_CENTER">
+               <VBox spacing="12" maxWidth="760" styleClass="weighing-form, bodybg">
+                  <padding><Insets top="12" right="16" bottom="12" left="16" /></padding>
+                  <GridPane hgap="12" vgap="4">
+                     <columnConstraints>
+                        <ColumnConstraints minWidth="0" hgrow="ALWAYS" />
+                        <ColumnConstraints minWidth="64" halignment="CENTER" />
+                     </columnConstraints>
+                           <Label text="Driver" styleClass="weighing-label" GridPane.rowIndex="0" />
+                           <TextField fx:id="iDcode" promptText="Enter driver ID code" minWidth="0" maxWidth="Infinity" GridPane.rowIndex="1" />
+                           <Label id="driverIcon" prefWidth="64" prefHeight="60" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.rowSpan="2" />
+                           <Label text="Factory Name" styleClass="weighing-label" GridPane.rowIndex="2" />
+                           <ComboBox fx:id="factoryName" promptText="Select source factory" minWidth="0" maxWidth="Infinity" GridPane.rowIndex="3" />
+                           <Label id="factoryIcon" prefWidth="64" prefHeight="60" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.rowSpan="2" />
+                           <Label text="Waybill Number" styleClass="weighing-label" GridPane.rowIndex="4" />
+                           <TextField fx:id="waybillNo" promptText="Enter waybill number" minWidth="0" maxWidth="Infinity" GridPane.rowIndex="5" />
+                           <Label id="waybillIcon" prefWidth="64" prefHeight="60" GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.rowSpan="2" />
+                           <Label text="Number of bins" styleClass="weighing-label" GridPane.rowIndex="6" />
+                           <TextField fx:id="noOfBins" promptText="Enter number of bins" minWidth="0" maxWidth="Infinity" GridPane.rowIndex="7" />
+                           <Label id="binIcon" prefWidth="64" prefHeight="60" GridPane.columnIndex="1" GridPane.rowIndex="6" GridPane.rowSpan="2" />
+                           <Label text="Type of Fish" styleClass="weighing-label" GridPane.rowIndex="8" />
+                           <ComboBox fx:id="fishType" promptText="Select type of fish" minWidth="0" maxWidth="Infinity" GridPane.rowIndex="9" />
+                           <Label id="fishTypeIcon" prefWidth="64" prefHeight="60" GridPane.columnIndex="1" GridPane.rowIndex="8" GridPane.rowSpan="2" />
+                  </GridPane>
+                  <VBox spacing="8" styleClass="destination-panel">
+                     <padding><Insets top="10" right="12" bottom="10" left="12" /></padding>
+                     <Label text="Destination" styleClass="destination-heading" />
+                     <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT">
+                        <TextField fx:id="binWeight" promptText="Bin weight" prefWidth="155" styleClass="weight-field" />
+                        <HBox>
+                           <Button fx:id="autoWeight" text="Auto" textFill="WHITE" />
+                           <Button fx:id="manualWeight" text="Manual" textFill="WHITE" />
+                        </HBox>
+                        <Label id="scale" prefWidth="82" prefHeight="44" />
+                     </FlowPane>
+                     <GridPane hgap="6">
+                        <columnConstraints>
+                           <ColumnConstraints percentWidth="25" />
+                           <ColumnConstraints percentWidth="25" />
+                           <ColumnConstraints percentWidth="25" />
+                           <ColumnConstraints percentWidth="25" />
+                        </columnConstraints>
+                                 <Button fx:id="pit_1" text="Pit 1" minWidth="0" maxWidth="Infinity" styleClass="pit-button" GridPane.columnIndex="0" />
+                                 <Button fx:id="pit_2" text="Pit 2" minWidth="0" maxWidth="Infinity" styleClass="pit-button" GridPane.columnIndex="1" />
+                                 <Button fx:id="pit_3" text="Pit 3" minWidth="0" maxWidth="Infinity" styleClass="pit-button" GridPane.columnIndex="2" />
+                                 <Button fx:id="pit_4" text="Pit 4" minWidth="0" maxWidth="Infinity" styleClass="pit-button" GridPane.columnIndex="3" />
+                     </GridPane>
+                  </VBox>
+               </VBox>
+            </StackPane>
+         </content>
+      </ScrollPane>
    </center>
+   <bottom>
+      <StackPane styleClass="weighing-footer">
+         <FlowPane hgap="12" vgap="6" alignment="CENTER" maxWidth="760">
+            <padding><Insets top="8" right="16" bottom="8" left="16" /></padding>
+            <Button fx:id="clearPanelBtn" text="Clear" />
+            <HBox spacing="6" alignment="CENTER_LEFT">
+               <Label text="Pending bins" />
+               <Label fx:id="pendingBins" text="0" />
+            </HBox>
+            <Button fx:id="settingsBtn" text="Settings" />
+            <Button fx:id="historyBtn" text="History" />
+         </FlowPane>
+      </StackPane>
+   </bottom>
 </BorderPane>

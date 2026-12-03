@@ -5,8 +5,8 @@ import com.pet001kambala.repo.BinTransactionRepo
 import com.pet001kambala.utils.Results
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView
+import javafx.application.Platform
 import javafx.beans.property.SimpleStringProperty
-import javafx.collections.ObservableList
 import javafx.scene.control.Label
 import javafx.scene.control.ProgressIndicator
 import javafx.scene.control.TableView
@@ -18,11 +18,16 @@ import kotlinx.coroutines.launch
 import tornadofx.*
 import org.slf4j.LoggerFactory
 
-class CurrentTransactionTableController : AbstractModelTableController<BinTransaction>("") {
+class CurrentTransactionTableController : AbstractView("") {
 
     private val logger = LoggerFactory.getLogger(CurrentTransactionTableController::class.java)
 
-    lateinit var progress: ProgressIndicator
+    private val repo = BinTransactionRepo()
+    private val modelList = SortedFilteredList<BinTransaction>()
+    private lateinit var progress: ProgressIndicator
+    private val emptyState = Label()
+    private val waybillProp = SimpleStringProperty()
+    private var requestId = 0
     override val root = vbox {
         scrollpane {
             tableview<BinTransaction> {
@@ -62,7 +67,7 @@ class CurrentTransactionTableController : AbstractModelTableController<BinTransa
                     contentWidth(padding = 1.0, useAsMin = true)
                     remainingWidth()
                 }
-                placeholder = Label("There are no bins on that waybill yet.")
+                placeholder = emptyState
                 columnResizePolicy = TableView.CONSTRAINED_RESIZE_POLICY
                 vgrow = Priority.ALWAYS
             }
@@ -71,7 +76,6 @@ class CurrentTransactionTableController : AbstractModelTableController<BinTransa
             paddingAll = 5.0
             id = "bin-search-by-waybill"
             styleClass.add("bin-search-by-waybill")
-            val waybillProp = SimpleStringProperty()
 
             textfield {
                 promptText = "Waybill number"
@@ -87,28 +91,14 @@ class CurrentTransactionTableController : AbstractModelTableController<BinTransa
                 })
 
                 setOnAction {
-                    GlobalScope.launch {
-
-                        progress.show()
-                        val results = BinTransactionRepo().loadCurrentTransactionBins(waybillProp.get())
-                        progress.hide()
-
-                        modelList.asyncItems {
-                            if (results is Results.Success<*>)
-                                results.data as ObservableList<BinTransaction>
-                            else {
-//                                parseResults(results)
-                                observableListOf()
-                            }
-                        }
-                    }
+                    waybillProp.get()?.trim()?.takeIf { it.isNotEmpty() }?.let(::loadBins)
                 }
             }
             button("Clear") {
                 graphic = FontAwesomeIconView(FontAwesomeIcon.CLOSE)
                 setOnAction {
-                    modelList.asyncItems { observableListOf() }
                     waybillProp.set(null)
+                    loadBins()
                 }
             }
             progress = progressindicator {
@@ -119,15 +109,33 @@ class CurrentTransactionTableController : AbstractModelTableController<BinTransa
         }
     }
 
-    override suspend fun loadModels(): ObservableList<BinTransaction> {
-
-        return observableListOf()
+    private fun loadBins(waybill: String? = null) {
+        val request = ++requestId
+        emptyState.text = "Loading bins..."
+        modelList.items.clear()
+        progress.show()
+        GlobalScope.launch {
+            val results = if (waybill == null) repo.loadTodaysBins() else repo.loadCurrentTransactionBins(waybill)
+            Platform.runLater {
+                if (request != requestId) return@runLater
+                progress.hide()
+                if (results is Results.Success<*>) {
+                    val bins = (results.data as? Collection<*>)?.filterIsInstance<BinTransaction>().orEmpty()
+                    emptyState.text = if (waybill == null) "No bins recorded today." else "No bins found for that waybill."
+                    modelList.items.setAll(bins)
+                } else {
+                    emptyState.text = "Could not load bins."
+                }
+            }
+        }
     }
 
     override fun onDock() {
         super.onDock()
         title = "Search bins"
         modalStage?.scene?.stylesheets?.add("style/clientStyle.css")
+        waybillProp.set(null)
+        loadBins()
     }
 
     override fun onBeforeShow() {

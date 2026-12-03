@@ -1,13 +1,15 @@
 package com.pet001kambala.utils
 
 import com.pet001kambala.repo.DBConfigRepo
+import com.pet001kambala.model.DBConfig
 import org.hibernate.SessionFactory
 import org.hibernate.boot.MetadataSources
 import org.hibernate.boot.registry.StandardServiceRegistry
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder
 import org.slf4j.LoggerFactory
-import java.sql.Connection
-import java.sql.DriverManager
+
+internal fun DBConfig.jdbcUrl() =
+    "jdbc:mysql://${hostProperty.get()}:3306/${dbNameProperty.get()}?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true"
 
 object SessionManager {
 
@@ -18,35 +20,16 @@ object SessionManager {
 
     init {
         try {
-            if (newInstance == null) {
-                logger.info("Initializing Hibernate SessionFactory")
-                // Create a properties object to hold your Hibernate configurations
-                val config = DBConfigRepo().getActiveConfig()
-
-
-                val builder = StandardServiceRegistryBuilder()
-                    .configure() // Load configuration from hibernate.cfg.xml
-
-                if (config != null){
-                    logger.info("Active DB config found, applying connection properties for host={}", config.hostProperty.get())
-
-                    val properties = mapOf(
-                        "hibernate.connection.url" to "jdbc:mysql://${config.hostProperty.get()}:3306/${config.dbNameProperty.get()}?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true",
-                        "hibernate.connection.username" to config.usernameProperty.get(),
-                        "hibernate.connection.password" to config.passwordProperty.get(),
-                        // Add more properties as needed
-                    )
-                    builder.applySettings(properties)// Apply additional properties
-                } else {
-                    logger.info("No active DB config found, using hibernate.cfg.xml defaults")
-                }
-
-                registry = builder.build()
-
-                val metaSrc = MetadataSources(registry)
-
-                val meta = metaSrc.metadataBuilder.build()
-                newInstance = meta.sessionFactoryBuilder.build()
+            val config = DBConfigRepo().getActiveConfig()
+            if (config == null) {
+                logger.warn("No active database connection. Configure one in Settings and restart.")
+            } else {
+                registry = StandardServiceRegistryBuilder().configure()
+                    .applySetting("hibernate.connection.url", config.jdbcUrl())
+                    .applySetting("hibernate.connection.username", config.usernameProperty.get())
+                    .applySetting("hibernate.connection.password", config.passwordProperty.get())
+                    .build()
+                newInstance = MetadataSources(registry).buildMetadata().buildSessionFactory()
                 logger.info("Hibernate SessionFactory initialized successfully")
             }
         } catch (e: Exception) {

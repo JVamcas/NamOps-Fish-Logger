@@ -1,2 +1,5 @@
 .idea
 target
+/config/
+/logs/
+/seanam_fe_config.ctx

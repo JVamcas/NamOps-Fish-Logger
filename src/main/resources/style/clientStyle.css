@@ -31,16 +31,11 @@
     -fx-background-image: url("images/client/digital_scale.png");
     -fx-background-size: 110px 60px;
 }
-#pit_1,  #pit_2, #pit_3, #pit_4, #scale{
+#scale{
     -fx-background-repeat: no-repeat;
     -fx-background-color: transparent;
     -fx-background-position: center 8px;
     -fx-focus-traversable: true;
-}
-
-#pit_1,  #pit_2, #pit_3, #pit_4 {
-    -fx-background-image: url("images/client/pit_icon.png");
-    -fx-background-size: 110px 100px;
 }
 
 .button:hover{
@@ -99,3 +94,93 @@
 
 
 
+
+.weighing-view {
+    -fx-background-color: white;
+}
+
+.weighing-scroll,
+.weighing-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.weighing-view .weighing-label,
+.weighing-view .destination-heading,
+.weighing-footer .label {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.weighing-view .destination-heading {
+    -fx-font-size: 20px;
+}
+
+.weighing-view #iDcode,
+.weighing-view #waybillNo,
+.weighing-view #factoryName,
+.weighing-view #noOfBins,
+.weighing-view #fishType,
+.weighing-view .weight-field {
+    -fx-opacity: 1;
+    -fx-font-size: 17px;
+    -fx-min-height: 38px;
+    -fx-prompt-text-fill: #526273;
+}
+
+.weighing-form #driverIcon,
+.weighing-form #factoryIcon,
+.weighing-form #waybillIcon,
+.weighing-form #fishTypeIcon,
+.weighing-form #binIcon {
+    -fx-background-size: contain;
+    -fx-background-position: center;
+}
+
+.weighing-form,
+.weighing-footer {
+    -fx-background-color: #263848;
+}
+
+.weighing-form {
+    -fx-background-radius: 14px;
+}
+
+.destination-panel #autoWeight,
+.destination-panel #manualWeight {
+    -fx-font-size: 16px;
+    -fx-min-height: 38px;
+}
+
+.destination-panel #scale {
+    -fx-background-size: contain;
+    -fx-background-position: center;
+}
+
+.destination-panel .pit-button {
+    -fx-min-height: 64px;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-background-color: #435a70;
+    -fx-background-image: url("images/client/pit_icon.png");
+    -fx-background-repeat: no-repeat;
+    -fx-background-size: 40px 34px;
+    -fx-background-position: center 4px;
+    -fx-padding: 36px 2px 4px;
+}
+
+.destination-panel .pit-button:hover,
+.destination-panel .pit-button:focused {
+    -fx-background-color: #506c85;
+    -fx-padding: 36px 2px 4px;
+}
+
+.weighing-footer .button {
+    -fx-min-height: 36px;
+}
+
+.weighing-footer #historyBtn {
+    -fx-background-image: null;
+    -fx-background-color: #edf2f6;
+}

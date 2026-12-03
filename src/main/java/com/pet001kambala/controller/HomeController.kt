@@ -6,7 +6,9 @@ import com.pet001kambala.repo.BinTransactionRepo
 import com.pet001kambala.repo.DriverRepo
 import com.pet001kambala.repo.FactoryRepo
 import com.pet001kambala.repo.FishRepo
+import com.pet001kambala.repo.ScaleSettings
 import com.pet001kambala.utils.DateUtil.Companion.localDateToday
+import com.pet001kambala.utils.ParseUtil.Companion.copy
 import com.pet001kambala.utils.ParseUtil.Companion.isValidBinWeight
 import com.pet001kambala.utils.ParseUtil.Companion.isValidIdCode
 import com.pet001kambala.utils.ParseUtil.Companion.isValidWayBill
@@ -15,6 +17,7 @@ import com.pet001kambala.utils.Results
 import com.pet001kambala.utils.WeighingScaleReader
 import com.sun.net.httpserver.Authenticator
 import javafx.application.Platform
+import javafx.animation.PauseTransition
 import javafx.beans.property.SimpleStringProperty
 import javafx.beans.property.StringProperty
 import javafx.collections.ObservableList
@@ -28,11 +31,11 @@ import javafx.scene.layout.BorderPane
 import javafx.scene.layout.GridPane
 import javafx.stage.Modality
 import javafx.stage.Stage
+import javafx.util.Duration
 import kotlinx.coroutines.GlobalScope
 import tornadofx.*
 import java.sql.Timestamp
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
 import org.slf4j.LoggerFactory
 
 class HomeController : AbstractView("") {
@@ -54,14 +57,23 @@ class HomeController : AbstractView("") {
     private val autoWeight: Button by fxid("autoWeight")
     private val manualWeight: Button by fxid("manualWeight")
     private val clearPanelBtn: Button by fxid("clearPanelBtn")
+    private val settingsBtn: Button by fxid("settingsBtn")
 
     override val root: BorderPane by fxml("/view/client/HomeView.fxml")
     private val transactionRepo = BinTransactionRepo()
     private val transModel = BinTransactionModel()
     private var binLogged = 0
-    private var scaleReader: WeighingScaleReader
+    private var scaleReader: WeighingScaleReader? = null
+    private val scaleTimeoutSeconds = 5L
+    private var latestScaleReading: Long? = null
+    private val scaleTimeout = PauseTransition(Duration.seconds(scaleTimeoutSeconds.toDouble())).apply {
+        setOnFinished { clearScaleReading("Reading expired") }
+    }
 
-    private val validDriver = AtomicBoolean(false)
+    private var validDriver = false
+    private var driverLookupId = 0
+    private var updatingDriverText = false
+    private var saveInProgress = false
 
     init {
 
@@ -73,7 +85,7 @@ class HomeController : AbstractView("") {
 
             bind(transModel.idCode)
             validator(ValidationTrigger.OnChange()) {
-                if (validDriver.get())
+                if (validDriver)
                     null
                 else error("No driver exist with that code.")
             }
@@ -83,32 +95,7 @@ class HomeController : AbstractView("") {
             }
 
             textProperty().addListener { _, oldCode, newIdCode ->
-
-                if (oldCode.strip() != newIdCode.strip() && newIdCode.strip().isValidIdCode()) {
-                    GlobalScope.launch {
-                        val results = DriverRepo().findDriver(newIdCode)
-                        Platform.runLater {
-                            var driver: Driver? = null
-                            if (results is Results.Success<*>) {
-                                val driverList = results.data as List<Driver>
-                                if (driverList.isNotEmpty()) {
-                                    validDriver.set(true)
-                                    closeKeyPad()
-
-                                    driver = driverList.firstOrNull()
-                                    transModel.driver.value = driver
-                                    logger.info("Driver found and set: {}", driver)
-                                } else validDriver.set(false)
-                            } else {
-                                validDriver.set(false)
-                                parseResults(results)
-                            }
-
-                            idCode.text = driver?.toString() ?: "$newIdCode "// trigger validation of driver Id code
-                            idCode.positionCaret(idCode.text.length)
-                        }
-                    }
-                }
+                if (!updatingDriverText && oldCode.strip() != newIdCode.strip()) lookupDriver(newIdCode.strip())
             }
         }
 
@@ -152,7 +139,8 @@ class HomeController : AbstractView("") {
         noOfBins.apply {
             bind(transModel.noOfBins)
             validator(ValidationTrigger.OnChange()) {
-                val totalBins = if (!it.isNullOrEmpty()) it.toInt() else 0
+                val totalBins = if (it.isNullOrEmpty()) 0 else it.toIntOrNull()
+                    ?: return@validator error("Enter a valid number of bins.")
                 when {
                     totalBins < binLogged -> {
                         Error.showError(
@@ -202,18 +190,14 @@ class HomeController : AbstractView("") {
                 showKeyPad(textProperty())
             }
             //automatically read weight from the scale
-            scaleReader = WeighingScaleReader(transModel.binWeight)
-            scaleReader.read()
+            startScale()
         }
 
         autoWeight.apply {
             action {
                 logger.info("Switched to auto weight mode")
-                scaleReader.stopRead() //1. clear up previous instance of scale reader
-                scaleReader = WeighingScaleReader(transModel.binWeight) //2. init new scale
-                scaleReader.read()
-
                 binWeight.isDisable = true //prevent weight being edited in auto
+                startScale()
                 style = "-fx-background-color: #47a947;"
                 manualWeight.style = "-fx-background-color: #ef2f2f;"
             }
@@ -221,10 +205,23 @@ class HomeController : AbstractView("") {
         manualWeight.apply {
             action {
                 logger.info("Switched to manual weight mode")
-                scaleReader.stopRead()
+                stopScale()
+                if (binWeight.isDisable) clearScaleReading("Bin weight")
                 binWeight.isDisable = false
                 style = "-fx-background-color: #47a947;"
                 autoWeight.style = "-fx-background-color: #ef2f2f;"
+            }
+        }
+
+        settingsBtn.setOnAction {
+            val owner = root.scene?.window ?: return@setOnAction
+            val autoMode = binWeight.isDisable
+            stopScale()
+            if (autoMode) clearScaleReading("Waiting for scale")
+            try {
+                ConnectionSettingsDialog(owner).showAndWait()
+            } finally {
+                if (autoMode && owner.isShowing) startScale()
             }
         }
 
@@ -282,61 +279,152 @@ class HomeController : AbstractView("") {
         }
     }
 
-    private fun saveTransaction(pitNo: String) {
-        transModel.commit()
-        val trans = transModel.item.also {
-            it.pitNoProperty.set(pitNo)
-            it.dateProperty.set(Timestamp.valueOf(localDateToday()))
-            it.binNoProperty.set((binLogged + 1).toString())
-        }
-
-        logger.info("Attempting to save bin transaction: waybill={}, binNo={}, pit={} ", trans.waybillNoProperty.get(), trans.binNoProperty.get(), pitNo)
+    private fun lookupDriver(code: String) {
+        val lookup = ++driverLookupId
+        validDriver = false
+        transModel.driver.value = null
+        if (!code.isValidIdCode()) return
 
         GlobalScope.launch {
-            var results: Results = transactionRepo.findBinTransaction(
-                transModel.wayBillNo.get(),
-                (binLogged + 1).toString()
-            ) //find bin transaction by waybill and number
+            val result = DriverRepo().findDriver(code)
+            Platform.runLater {
+                if (lookup != driverLookupId || idCode.text.strip() != code) return@runLater
+                val driver = ((result as? Results.Success<*>)?.data as? List<*>)?.firstOrNull() as? Driver
+                validDriver = driver != null
+                transModel.driver.value = driver
 
-            if (results is Results.Success<*>) {
-                val data = results.data as List<BinTransaction>
-                if (data.isNullOrEmpty()) {
-                    results = transactionRepo.addNewModel(trans)
-                    if (results is Results.Success<*>) {
-                        binLogged++
-                        Platform.runLater {
-                            val pendingBins = noOfBins.text.toInt() - binLogged
-                            this@HomeController.pendingBins.text = pendingBins.toString()
-
-                            if (pendingBins == 0)
-                                resetPanel()
-                        }
-                        transModel.toNextBin()
-                        logger.info("Successfully saved transaction for waybill={} bin={}", trans.waybillNoProperty.get(), trans.binNoProperty.get())
-                    } else
-                        parseResults(results)
-                } else Error.showError(
-                    header = "Duplicate bin entry error!",
-                    msg = "Bin #${transModel.item.binNoProperty.get()} on waybill #${transModel.wayBillNo.get()} is already on the database."
-                )
-            } else parseResults(results)
+                // Update the display and revalidate without starting another lookup.
+                updatingDriverText = true
+                try {
+                    idCode.text = driver?.toString() ?: if (idCode.text == code) "$code " else code
+                    idCode.positionCaret(idCode.text.length)
+                } finally {
+                    updatingDriverText = false
+                }
+                if (driver != null) {
+                    closeKeyPad()
+                    logger.info("Driver found and set: {}", driver)
+                } else {
+                    parseResults(result)
+                }
+            }
         }
     }
 
+    private fun saveTransaction(pitNo: String) {
+        if (saveInProgress || !validDriver) return
+        if (binWeight.isDisable && !hasFreshScaleReading()) {
+            clearScaleReading("No live reading")
+            return
+        }
+        val totalBins = noOfBins.text.toIntOrNull() ?: return
+        val binNumber = (binLogged + 1).toString()
+        if (!transModel.commit()) return
+        val weight = transModel.item.binWeightProperty.get()
+        val trans = transModel.item.copy().apply {
+            binWeightProperty.set(weight)
+            pitNoProperty.set(pitNo)
+            dateProperty.set(Timestamp.valueOf(localDateToday()))
+            binNoProperty.set(binNumber)
+        }
+        val waybill = trans.waybillNoProperty.get()
+
+        saveInProgress = true
+        root.isDisable = true
+        logger.info("Attempting to save bin transaction: waybill={}, binNo={}, pit={}", waybill, binNumber, pitNo)
+
+        GlobalScope.launch {
+            val result = try {
+                val existing = transactionRepo.findBinTransaction(waybill, binNumber)
+                when {
+                    existing !is Results.Success<*> -> existing
+                    (existing.data as? List<*>)?.isEmpty() == true -> transactionRepo.addNewModel(trans)
+                    else -> null
+                }
+            } catch (error: Exception) {
+                logger.error("Could not save waybill={}, bin={}", waybill, binNumber, error)
+                Results.Error(error)
+            }
+
+            Platform.runLater {
+                try {
+                    when (result) {
+                        is Results.Success<*> -> {
+                            binLogged++
+                            val remaining = totalBins - binLogged
+                            pendingBins.text = remaining.toString()
+                            if (remaining == 0) resetPanel() else transModel.toNextBin()
+                            logger.info("Successfully saved transaction for waybill={}, bin={}", waybill, binNumber)
+                        }
+                        null -> Error.showError(
+                            header = "Duplicate bin entry error!",
+                            msg = "Bin #$binNumber on waybill #$waybill is already on the database."
+                        )
+                        else -> parseResults(result)
+                    }
+                } finally {
+                    saveInProgress = false
+                    root.isDisable = false
+                }
+            }
+        }
+    }
+
+
     private fun resetPanel() {
+        driverLookupId++
+        validDriver = false
         pendingBins.text = "0"
         binLogged = 0
-        transModel.reset(factory.items.first(), fishType.items.first())
+        transModel.reset(factory.items.firstOrNull(), fishType.items.firstOrNull())
         idCode.clear()
-        validDriver.set(false)
         noOfBins.clear()
         logger.info("Panel reset to defaults")
     }
 
 
+    internal fun stopScale() {
+        scaleTimeout.stop()
+        val reader = scaleReader
+        scaleReader = null
+        reader?.stopRead()
+    }
+
+    private fun startScale() {
+        stopScale()
+        clearScaleReading("Waiting for scale")
+        try {
+            lateinit var reader: WeighingScaleReader
+            reader = WeighingScaleReader(transModel.binWeight, ScaleSettings.load().active, onReading = { receivedAt ->
+                latestScaleReading = receivedAt
+                scaleTimeout.playFromStart()
+            }, onError = {
+                if (scaleReader === reader) {
+                    clearScaleReading("Scale unavailable")
+                    Error.showError("Scale Error", "Unable to read from scale.")
+                }
+            })
+            scaleReader = if (reader.read()) reader else null
+            if (scaleReader == null) clearScaleReading("Scale unavailable")
+        } catch (error: Exception) {
+            clearScaleReading("Scale unavailable")
+            logger.warn("Unable to start scale reader", error)
+        }
+    }
+
+    private fun clearScaleReading(prompt: String) {
+        scaleTimeout.stop()
+        latestScaleReading = null
+        transModel.binWeight.set("")
+        binWeight.promptText = prompt
+    }
+
+    private fun hasFreshScaleReading() = latestScaleReading?.let {
+        System.nanoTime() - it < java.util.concurrent.TimeUnit.SECONDS.toNanos(scaleTimeoutSeconds)
+    } ?: false
+
     override fun onDock() {
         super.onDock()
         workspace.header.hide()
-        currentStage?.isMaximized = true
     }
 }
